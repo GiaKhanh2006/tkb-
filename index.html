@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xếp Thời Khóa Biểu HUST - Interactive</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #aa1d2b;
+      --primary-hover: #8c1622;
+      --border: #dce1e7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, .file-label {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    button:hover, .file-label:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #1d4ed8; }
+    button.success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    button.success:hover { background: #047857; }
+    button.plan-btn.active {
+      background: #fef08a;
+      color: #854d0e;
+      border-color: #eab308;
+    }
+    input[type="file"] { display: none; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .course-group {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .course-header {
+      background: #f8fafc;
+      padding: 8px 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .class-item {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .class-item:last-child { border-bottom: none; }
+    .class-item:hover { background: #eff6ff; }
+    .class-item.selected {
+      background: #dbeafe;
+      font-weight: 600;
+      border-left: 4px solid var(--accent);
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+      white-space: nowrap;
+    }
+    .badge.low { background: #d1fae5; color: #065f46; }
+    .badge.high { background: #fee2e2; color: #991b1b; }
+
+    /* Grid TKB */
+    .timetable-wrap { overflow-x: auto; }
+    table.tkb {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      table-layout: fixed;
+    }
+    table.tkb th, table.tkb td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: top;
+      padding: 4px;
+      font-size: 0.78rem;
+    }
+    table.tkb th {
+      background: #f1f5f9;
+      padding: 8px 4px;
+      font-weight: 700;
+    }
+    table.tkb td.time-col {
+      width: 82px;
+      background: #f8fafc;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    table.tkb tr.lunch-break td {
+      background: #fef9c3;
+      height: 18px;
+      font-size: 0.7rem;
+      color: #854d0e;
+      padding: 2px;
+    }
+    .slot-card {
+      border-radius: 6px;
+      padding: 5px 6px;
+      margin-bottom: 4px;
+      text-align: left;
+      color: #fff;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .slot-card .remove-btn {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      opacity: 0.85;
+    }
+    .slot-card .remove-btn:hover { opacity: 1; }
+    .status-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    .warn-text { color: #b91c1c; font-weight: 600; }
+    .ok-text { color: #047857; font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 92%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin: 0 0 10px 0; font-size: 1.05rem; }
+    .modal input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📅 Xếp Thời Khóa Biểu HUST (7 Môn Chính + Mở Rộng)</h1>
+  <div class="toolbar">
+    <label class="file-label" title="Nạp file Excel TKB của trường (.xlsx, .xls)">
+      📂 Nạp Excel TKB
+      <input type="file" id="excelInput" accept=".xlsx,.xls" />
+    </label>
+    <button onclick="openAddCourseModal()">➕ Thêm môn / Lớp mới</button>
+    <button class="primary" onclick="autoSchedule()">⚡ Tự xếp tối ưu</button>
+    <button class="plan-btn active" id="btn-PA1" onclick="switchPlan('PA1')">PA1</button>
+    <button class="plan-btn" id="btn-PA2" onclick="switchPlan('PA2')">PA2</button>
+    <button class="plan-btn" id="btn-PA3" onclick="switchPlan('PA3')">PA3</button>
+    <button class="success" onclick="exportCodes()">📋 Xuất mã lớp</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Cột trái: Danh sách học phần -->
+  <div class="panel">
+    <h2>
+      <span>Danh sách Học phần</span>
+      <span id="excelStatus" style="font-size:0.75rem;color:var(--muted);font-weight:400;">Chưa nạp Excel</span>
+    </h2>
+    <div id="courseList"></div>
+  </div>
+
+  <!-- Cột phải: Lưới Thời khóa biểu -->
+  <div class="panel">
+    <h2>
+      <span>Lưới Thời Khóa Biểu (<span id="currentPlanLabel">PA1</span>)</span>
+      <button onclick="clearCurrentPlan()" style="font-size:0.75rem;padding:4px 8px;">🗑️ Xóa lưới</button>
+    </h2>
+    <div class="timetable-wrap">
+      <table class="tkb" id="tkbTable">
+        <thead>
+          <tr>
+            <th>Tiết / Giờ</th>
+            <th>Thứ 2</th>
+            <th>Thứ 3</th>
+            <th>Thứ 4</th>
+            <th>Thứ 5</th>
+            <th>Thứ 6</th>
+            <th>Thứ 7</th>
+          </tr>
+        </thead>
+        <tbody id="tkbBody"></tbody>
+      </table>
+    </div>
+    <div class="status-bar" id="statusBar">
+      <span>Tổng số lớp đã chọn: <strong id="selectedCount">0</strong></span>
+      <span id="constraintStatus" class="ok-text">✓ Lịch hợp lệ (Không thông trưa, không trùng giờ)</span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal thêm môn từ Excel -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h3>➕ Thêm môn / Lớp mới từ Excel</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">
+      Nhập mã học phần (VD: <b>PE2101</b>, <b>FL1101</b>...) hoặc mã lớp có trong file Excel đã nạp:
+    </p>
+    <input type="text" id="newCourseInput" placeholder="Nhập mã học phần hoặc mã lớp..." />
+    <div class="modal-actions">
+      <button onclick="closeAddCourseModal()">Hủy</button>
+      <button class="primary" onclick="confirmAddCourse()">Kéo vào lưới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CORE_COURSES = [
+    { code: 'ME2201', name: 'Đồ án thiết kế hệ thống cơ khí', color: '#2563eb' },
+    { code: 'ME3171', name: 'Công nghệ chế tạo máy', color: '#059669' },
+    { code: 'SSH1151', name: 'Tư tưởng Hồ Chí Minh', color: '#d97706' },
+    { code: 'TE3021', name: 'Lý thuyết ô tô', color: '#7c3aed' },
+    { code: 'TE3400', name: 'Kết cấu và tính toán ô tô', color: '#db2777' },
+    { code: 'TE4031', name: 'Động cơ đốt trong', color: '#0891b2' },
+    { code: 'TE4060', name: 'Hệ thống điện - điện tử ô tô', color: '#4f46e5' }
+  ];
+
+  const EXTRA_COLORS = ['#0d9488', '#b45309', '#4338ca', '#be123c', '#15803d', '#6d28d9'];
+
+  const PERIODS = [
+    { p: 1, time: '06:45 - 07:30' },
+    { p: 2, time: '07:35 - 08:20' },
+    { p: 3, time: '08:30 - 09:15' },
+    { p: 4, time: '09:20 - 10:05' },
+    { p: 5, time: '10:15 - 11:00' },
+    { p: 6, time: '11:05 - 11:50' },
+    { p: 'BREAK', time: 'Nghỉ trưa (11:50 - 12:30)' },
+    { p: 7, time: '12:30 - 13:15' },
+    { p: 8, time: '13:20 - 14:05' },
+    { p: 9, time: '14:15 - 15:00' },
+    { p: 10, time: '15:05 - 15:50' },
+    { p: 11, time: '16:00 - 16:45' },
+    { p: 12, time: '16:50 - 17:35' }
+  ];
+
+  let allExcelRows = [];
+  let activeCourses = JSON.parse(JSON.stringify(CORE_COURSES));
+  let classesByCourse = {};
+  let currentPlan = 'PA1';
+  let plans = JSON.parse(localStorage.getItem('tkb_hust_plans_v5') || '{"PA1":{},"PA2":{},"PA3":{}}');
+
+  // Khởi tạo dữ liệu mẫu cho 7 môn chính để hiển thị ngay khi mở file
+  function initSampleData() {
+    const samples = {
+      'ME2201': [
+        { classId: '152101', code: 'ME2201', name: 'Đồ án thiết kế HT cơ khí', day: 2, start: 1, end: 3, room: 'D3-201', reg: 18, max: 40, type: 'DA' },
+        { classId: '152102', code: 'ME2201', name: 'Đồ án thiết kế HT cơ khí', day: 4, start: 7, end: 9, room: 'D3-202', reg: 25, max: 40, type: 'DA' }
+      ],
+      'ME3171': [
+        { classId: '152201', code: 'ME3171', name: 'Công nghệ chế tạo máy', day: 2, start: 4, end: 6, room: 'D5-101', reg: 32, max: 60, type: 'LT+BT' },
+        { classId: '152202', code: 'ME3171', name: 'Công nghệ chế tạo máy', day: 5, start: 1, end: 3, room: 'D5-102', reg: 48, max: 60, type: 'LT+BT' }
+      ],
+      'SSH1151': [
+        { classId: '152301', code: 'SSH1151', name: 'Tư tưởng Hồ Chí Minh', day: 3, start: 1, end: 2, room: 'D9-301', reg: 65, max: 120, type: 'LT' },
+        { classId: '152302', code: 'SSH1151', name: 'Tư tưởng Hồ Chí Minh', day: 6, start: 3, end: 4, room: 'D9-302', reg: 95, max: 120, type: 'LT' }
+      ],
+      'TE3021': [
+        { classId: '152401', code: 'TE3021', name: 'Lý thuyết ô tô', day: 3, start: 3, end: 5, room: 'C7-205', reg: 22, max: 50, type: 'LT+BT' },
+        { classId: '152402', code: 'TE3021', name: 'Lý thuyết ô tô', day: 5, start: 7, end: 9, room: 'C7-206', reg: 41, max: 50, type: 'LT+BT' }
+      ],
+      'TE3400': [
+        { classId: '152501', code: 'TE3400', name: 'Kết cấu & tính toán ô tô', day: 4, start: 1, end: 3, room: 'C7-301', reg: 19, max: 50, type: 'LT+BT' },
+        { classId: '152502', code: 'TE3400', name: 'Kết cấu & tính toán ô tô', day: 6, start: 7, end: 9, room: 'C7-302', reg: 37, max: 50, type: 'LT+BT' }
+      ],
+      'TE4031': [
+        { classId: '152601', code: 'TE4031', name: 'Động cơ đốt trong', day: 2, start: 7, end: 9, room: 'C7-102', reg: 27, max: 55, type: 'LT+BT' },
+        { classId: '152602', code: 'TE4031', name: 'Động cơ đốt trong', day: 5, start: 4, end: 6, room: 'C7-103', reg: 44, max: 55, type: 'LT+BT' }
+      ],
+      'TE4060': [
+        { classId: '152701', code: 'TE4060', name: 'Hệ thống điện - điện tử ô tô', day: 3, start: 7, end: 9, room: 'C7-401', reg: 21, max: 50, type: 'LT+BT' },
+        { classId: '152702', code: 'TE4060', name: 'Hệ thống điện - điện tử ô tô', day: 6, start: 10, end: 12, room: 'C7-402', reg: 39, max: 50, type: 'LT+BT' }
+      ]
+    };
+    classesByCourse = samples;
+  }
+
+  function parsePeriodRange(timeStr) {
+    if (!timeStr) return null;
+    const nums = String(timeStr).match(/\d+/g);
+    if (!nums || nums.length === 0) return null;
+    const start = parseInt(nums[0], 10);
+    const end = nums.length > 1 ? parseInt(nums[nums.length - 1], 10) : start;
+    // Quy đổi giờ sang tiết nếu Excel ghi dạng 06h45 - 09h15
+    if (start >= 645 || String(timeStr).includes(':')) {
+      const m = String(timeStr).match(/(\d{1,2})[:h](\d{2})\s*-\s*(\d{1,2})[:h](\d{2})/);
+      if (m) {
+        const sMin = parseInt(m[1]) * 60 + parseInt(m[2]);
+        const eMin = parseInt(m[3]) * 60 + parseInt(m[4]);
+        const pStart = sMin < 720 ? Math.max(1, Math.round((sMin - 405) / 50) + 1) : Math.max(7, Math.round((sMin - 750) / 50) + 7);
+        const pEnd = eMin <= 720 ? Math.min(6, Math.round((eMin - 405) / 50)) : Math.min(12, Math.round((eMin - 750) / 50) + 6);
+        return { start: pStart, end: Math.max(pStart, pEnd) };
+      }
+    }
+    return { start: Math.min(12, Math.max(1, start)), end: Math.min(12, Math.max(1, end)) };
+  }
+
+  document.getElementById('excelInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      allExcelRows = rows;
+      document.getElementById('excelStatus').textContent = `Đã nạp ${rows.length} dòng`;
+      syncCoursesFromExcel();
+      renderAll();
+    };
+    reader.readAsBinaryString(file);
+  });
+
+  function mapExcelRow(r) {
+    const keys = Object.keys(r);
+    const findVal = (patterns) => {
+      const k = keys.find(key => patterns.some(p => key.toLowerCase().includes(p)));
+      return k ? r[k] : '';
+    };
+    const classId = String(findVal(['mã lớp', 'malop', 'class'])).trim();
+    const code = String(findVal(['mã hp', 'mã học phần', 'mahp', 'course'])).trim().toUpperCase();
+    const name = String(findVal(['tên hp', 'tên học phần', 'tenhp', 'name'])).trim();
+    const dayRaw = String(findVal(['thứ', 'thu', 'day'])).trim();
+    const dayMatch = dayRaw.match(/[2-7]/);
+    const day = dayMatch ? parseInt(dayMatch[0], 10) : 0;
+    const timeRaw = String(findVal(['tiết', 'thời gian', 'thoigian', 'tiet', 'kíp'])).trim();
+    const range = parsePeriodRange(timeRaw);
+    const room = String(findVal(['phòng', 'phong', 'room'])).trim();
+    const reg = parseInt(findVal(['đã đk', 'sl đk', 'dadk', 'registered']) || 0, 10);
+    const max = parseInt(findVal(['max', 'sĩ số', 'siso', 'chỉ tiêu']) || 50, 10);
+    const type = String(findVal(['loại', 'loai', 'type']) || 'LT+BT').trim();
+
+    if (!classId || !code || !day || !range) return null;
+    return { classId, code, name, day, start: range.start, end: range.end, room, reg, max, type };
+  }
+
+  function syncCoursesFromExcel() {
+    if (!allExcelRows.length) return;
+    const parsed = allExcelRows.map(mapExcelRow).filter(Boolean);
+    activeCourses.forEach(c => {
+      const matched = parsed.filter(item => item.code === c.code);
+      if (matched.length > 0) {
+        // Sắp xếp ưu tiên lớp ít người đăng ký nhất lên đầu
+        matched.sort((a, b) => a.reg - b.reg);
+        classesByCourse[c.code] = matched;
+      }
+    });
+  }
+
+  function openAddCourseModal() {
+    document.getElementById('addModal').style.display = 'flex';
+    document.getElementById('newCourseInput').value = '';
+    document.getElementById('newCourseInput').focus();
+  }
+
+  function closeAddCourseModal() {
+    document.getElementById('addModal').style.display = 'none';
+  }
+
+  function confirmAddCourse() {
+    const query = document.getElementById('newCourseInput').value.trim().toUpperCase();
+    if (!query) return;
+    if (!allExcelRows.length) {
+      alert('Bạn vui lòng bấm "Nạp Excel TKB" của trường trước để tìm mã học phần/mã lớp!');
+      return;
+    }
+    const parsed = allExcelRows.map(mapExcelRow).filter(Boolean);
+    const matched = parsed.filter(item => item.code === query || item.classId === query);
+    if (!matched.length) {
+      alert(`Không tìm thấy mã "${query}" trong file Excel đã nạp.`);
+      return;
+    }
+    const courseCode = matched[0].code;
+    const courseName = matched[0].name || courseCode;
+    const allForCourse = parsed.filter(item => item.code === courseCode);
+    allForCourse.sort((a, b) => a.reg - b.reg);
+
+    if (!activeCourses.some(c => c.code === courseCode)) {
+      const color = EXTRA_COLORS[activeCourses.length % EXTRA_COLORS.length];
+      activeCourses.push({ code: courseCode, name: courseName, color });
+    }
+    classesByCourse[courseCode] = allForCourse;
+
+    // Nếu người dùng nhập đích danh 1 mã lớp, tự chọn luôn lớp đó vào lưới
+    if (matched.length === 1 && matched[0].classId === query) {
+      plans[currentPlan][courseCode] = matched[0];
+      savePlans();
+    }
+    closeAddCourseModal();
+    renderAll();
+  }
+
+  function toggleClass(courseCode, classObj) {
+    const selected = plans[currentPlan][courseCode];
+    if (selected && selected.classId === classObj.classId) {
+      delete plans[currentPlan][courseCode];
+    } else {
+      plans[currentPlan][courseCode] = classObj;
+    }
+    savePlans();
+    renderAll();
+  }
+
+  function removeCourseFromGrid(courseCode) {
+    delete plans[currentPlan][courseCode];
+    savePlans();
+    renderAll();
+  }
+
+  function switchPlan(planName) {
+    currentPlan = planName;
+    document.querySelectorAll('.plan-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`btn-${planName}`).classList.add('active');
+    document.getElementById('currentPlanLabel').textContent = planName;
+    renderAll();
+  }
+
+  function clearCurrentPlan() {
+    plans[currentPlan] = {};
+    savePlans();
+    renderAll();
+  }
+
+  function savePlans() {
+    localStorage.setItem('tkb_hust_plans_v5', JSON.stringify(plans));
+  }
+
+  function checkValidSchedule(selectionMap) {
+    const list = Object.values(selectionMap);
+    // 1. Không trùng tiết
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        if (list[i].day === list[j].day) {
+          if (!(list[i].end < list[j].start || list[j].end < list[i].start)) {
+            return { ok: false, reason: `Trùng giờ Thứ ${list[i].day}: ${list[i].code} & ${list[j].code}` };
+          }
+        }
+      }
+    }
+    // 2. Không học thông trưa (tiết 6 sáng và tiết 7 chiều cùng ngày)
+    for (let d = 2; d <= 7; d++) {
+      const dayClasses = list.filter(c => c.day === d);
+      const hasP6 = dayClasses.some(c => c.start <= 6 && c.end >= 6);
+      const hasP7 = dayClasses.some(c => c.start <= 7 && c.end >= 7);
+      if (hasP6 && hasP7) {
+        return { ok: false, reason: `Dính lịch thông trưa (Tiết 6 -> 7) vào Thứ ${d}` };
+      }
+    }
+    // 3. Không kết thúc muộn 17:35 (tiết 12) ở 2 ngày liên tiếp
+    const lateDays = new Set(list.filter(c => c.end === 12).map(c => c.day));
+    for (let d = 2; d <= 6; d++) {
+      if (lateDays.has(d) && lateDays.has(d + 1)) {
+        return { ok: false, reason: `Kết thúc muộn 17:35 liên tiếp Thứ ${d} & Thứ ${d + 1}` };
+      }
+    }
+    return { ok: true, reason: '✓ Lịch hợp lệ (Không thông trưa, không trùng giờ, tránh 17:35 liên tiếp)' };
+  }
+
+  function autoSchedule() {
+    const courses = activeCourses.filter(c => (classesByCourse[c.code] || []).length > 0);
+    let bestSelection = null;
+
+    function backtrack(idx, current) {
+      if (idx === courses.length) {
+        const check = checkValidSchedule(current);
+        if (check.ok) {
+          bestSelection = { ...current };
+          return true;
+        }
+        return false;
+      }
+      const code = courses[idx].code;
+      // Danh sách đã sort ưu tiên lớp ít sĩ số ĐK nhất
+      const options = classesByCourse[code];
+      for (const cls of options) {
+        current[code] = cls;
+        const check = checkValidSchedule(current);
+        if (check.ok && backtrack(idx + 1, current)) return true;
+        delete current[code];
+      }
+      return false;
+    }
+
+    if (backtrack(0, {})) {
+      plans[currentPlan] = bestSelection;
+      savePlans();
+      renderAll();
+    } else {
+      alert('Không tìm được tổ hợp thỏa mãn đồng thời tất cả ràng buộc. Bạn hãy chọn tay hoặc điều chỉnh lớp!');
+    }
+  }
+
+  function exportCodes() {
+    const selected = Object.values(plans[currentPlan]);
+    if (!selected.length) {
+      alert('Chưa có lớp nào được chọn trong phương án hiện tại.');
+      return;
+    }
+    const text = selected.map(c => `${c.classId} (${c.code} - Thứ ${c.day}, Tiết ${c.start}-${c.end})`).join('
+');
+    navigator.clipboard?.writeText(selected.map(c => c.classId).join('
+'));
+    alert(`Danh sách mã lớp (${currentPlan}) đã copy mã lớp vào Clipboard:
+
+${text}`);
+  }
+
+  function renderCourseList() {
+    const container = document.getElementById('courseList');
+    container.innerHTML = '';
+    activeCourses.forEach(course => {
+      const list = classesByCourse[course.code] || [];
+      const selected = plans[currentPlan][course.code];
+      const group = document.createElement('div');
+      group.className = 'course-group';
+      group.innerHTML = `
+        <div class="course-header" style="border-left: 4px solid ${course.color}">
+          <span>${course.code} - ${course.name}</span>
+          <span class="badge">${list.length} lớp</span>
+        </div>
+      `;
+      list.forEach(cls => {
+        const isSel = selected && selected.classId === cls.classId;
+        const ratio = cls.max ? cls.reg / cls.max : 0;
+        const badgeClass = ratio >= 0.85 ? 'high' : (ratio <= 0.5 ? 'low' : '');
+        const item = document.createElement('div');
+        item.className = `class-item ${isSel ? 'selected' : ''}`;
+        item.onclick = () => toggleClass(course.code, cls);
+        item.innerHTML = `
+          <div>
+            <strong>${cls.classId}</strong> • Thứ ${cls.day} (T${cls.start}-${cls.end})<br/>
+            <span style="color:var(--muted)">Phòng: ${cls.room || 'N/A'} | ${cls.type}</span>
+          </div>
+          <span class="badge ${badgeClass}">ĐK: ${cls.reg}/${cls.max}</span>
+        `;
+        group.appendChild(item);
+      });
+      container.appendChild(group);
+    });
+  }
+
+  function renderTimetable() {
+    const tbody = document.getElementById('tkbBody');
+    tbody.innerHTML = '';
+    const selectedList = Object.values(plans[currentPlan]);
+    const colorMap = Object.fromEntries(activeCourses.map(c => [c.code, c.color]));
+
+    PERIODS.forEach(row => {
+      const tr = document.createElement('tr');
+      if (row.p === 'BREAK') {
+        tr.className = 'lunch-break';
+        tr.innerHTML = `<td colspan="7">${row.time}</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+      let cells = `<td class="time-col">Tiết ${row.p}<br/><span style="font-weight:400;font-size:0.7rem;color:var(--muted)">${row.time}</span></td>`;
+      for (let d = 2; d <= 7; d++) {
+        const hits = selectedList.filter(c => c.day === d && c.start <= row.p && c.end >= row.p);
+        let cellHtml = '';
+        hits.forEach(h => {
+          cellHtml += `
+            <div class="slot-card" style="background:${colorMap[h.code] || '#2563eb'}">
+              <span class="remove-btn" title="Bỏ chọn" onclick="event.stopPropagation();removeCourseFromGrid('${h.code}')">×</span>
+              <strong>${h.code}</strong> (${h.classId})<br/>
+              ${h.room || ''} • ĐK: ${h.reg}/${h.max}
+            </div>
+          `;
+        });
+        cells += `<td>${cellHtml}</td>`;
+      }
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('selectedCount').textContent = selectedList.length;
+    const status = checkValidSchedule(plans[currentPlan]);
+    const el = document.getElementById('constraintStatus');
+    el.textContent = status.reason;
+    el.className = status.ok ? 'ok-text' : 'warn-text';
+  }
+
+  function renderAll() {
+    renderCourseList();
+    renderTimetable();
+  }
+
+  initSampleData();
+  renderAll();
+</script>
+</body>
+</html>
