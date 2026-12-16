@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xếp Thời Khóa Biểu HUST 20262 — Trực Quan & Chỉnh Sửa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f5f4;
+      color: #111827;
+    }
+
+    /* Tinh chỉnh thanh cuộn ngang cho bảng trên màn hình nhỏ */
+    .tkb-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .tkb-scroll::-webkit-scrollbar-track {
+      background: #e5e7eb;
+      border-radius: 4px;
+    }
+    .tkb-scroll::-webkit-scrollbar-thumb {
+      background: #2d5a36;
+      border-radius: 4px;
+    }
+
+    /* Hiệu ứng thẻ môn học trên lưới */
+    .course-card {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      z-index: 20 !important;
+      filter: brightness(1.03);
+    }
+
+    /* Nút bấm kiểu HUST xanh lá đậm */
+    .btn-hust {
+      background-color: #0e7a2b;
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .btn-hust:hover {
+      background-color: #0b6122;
+    }
+    .btn-hust-outline {
+      background-color: #ffffff;
+      color: #1b4d27;
+      border: 1.5px solid #2d5a36;
+      transition: all 0.15s ease;
+    }
+    .btn-hust-outline:hover {
+      background-color: #eef6f0;
+    }
+    .btn-hust-active {
+      background-color: #2d5a36;
+      color: #ffffff;
+      border: 1.5px solid #2d5a36;
+      box-shadow: 0 2px 6px rgba(45, 90, 54, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Thanh tiêu đề & bộ chọn phương án -->
+  <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#2d5a36] text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          BK
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-[#1d4525] tracking-tight">
+              Thời Khóa Biểu Dự Kiến — Kỳ 20262
+            </h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              7 Học phần
+            </span>
+          </div>
+          <p class="text-xs text-gray-500">
+            Bấm vào <span class="font-semibold text-gray-700">ô môn học</span> để đổi lớp; chọn <span class="font-semibold text-gray-700">tiết ở cột bên trái</span> để thêm lịch cá nhân theo giờ học HUST.
+          </p>
+        </div>
+      </div>
+
+      <!-- Các nút chuyển phương án & hành động nhanh -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-preset-1" onclick="applyPreset('pa1')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust-active">
+          PA 1: Tối ưu nhất (Nghỉ T4)
+        </button>
+        <button id="btn-preset-2" onclick="applyPreset('pa2')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust-outline">
+          PA 2: Dự phòng (Đổi ME2201 sang T3)
+        </button>
+        <button id="btn-preset-3" onclick="applyPreset('pa3')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust-outline">
+          PA 3: Giống ảnh mẫu
+        </button>
+
+        <div class="h-6 w-[1px] bg-gray-300 mx-1 hidden sm:block"></div>
+
+        <button onclick="openCodeModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Lấy mã đăng ký
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <section class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-3">
+    <div class="bg-white border border-emerald-200 rounded-xl p-3 shadow-sm flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-[#1d4525] mr-1">PHƯƠNG ÁN CỦA TÔI</span>
+      <select id="saved-plan-select" class="min-w-[180px] flex-1 sm:flex-none text-xs border border-gray-300 rounded-lg px-3 py-2 bg-gray-50">
+        <option value="">Chọn phương án đã lưu...</option>
+      </select>
+      <button onclick="saveCurrentPlanAs()" class="px-3 py-2 rounded-lg text-xs font-semibold btn-hust">＋ Lưu thành phương án</button>
+      <button onclick="loadSelectedPlan()" class="px-3 py-2 rounded-lg text-xs font-semibold btn-hust-outline">Mở phương án</button>
+      <button onclick="updateSelectedPlan()" class="px-3 py-2 rounded-lg text-xs font-semibold btn-hust-outline">Cập nhật bản lưu</button>
+      <button onclick="deleteSelectedPlan()" class="px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100">Xóa</button>
+      <span id="saved-plan-status" class="text-[11px] text-gray-500">Tự động lưu thay đổi trên trình duyệt</span>
+      <div class="ml-auto flex gap-2">
+        <button onclick="exportBackup()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-300 hover:bg-slate-200">Xuất backup</button>
+        <button onclick="document.getElementById('import-backup-file').click()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-300 hover:bg-slate-200">Nhập backup</button>
+        <input id="import-backup-file" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(event)">
+      </div>
+    </div>
+  </section>
+
+  <!-- Thanh đánh giá điều kiện ràng buộc theo thời gian thực -->
+  <section class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-3">
+    <div id="status-bar" class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+      <!-- Render bằng JS -->
+    </div>
+  </section>
+
+  <!-- KHU VỰC CHÍNH: BẢNG THỜI KHÓA BIỂU LƯỚI HUST -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 flex-1">
+    <div class="bg-white rounded-xl shadow-md border border-gray-300 overflow-hidden">
+      <div class="tkb-scroll overflow-x-auto">
+        <div id="timetable-grid" class="min-w-[1032px] select-none">
+          <!-- Header Thứ 2 -> Thứ 7 -->
+          <div class="grid grid-cols-[72px_repeat(6,minmax(0,1fr))] bg-[#2d5a36] text-white font-semibold text-sm border-b border-[#1f4226]">
+            <div class="py-2.5 text-center text-[10px] border-r border-[#3f7049]">TIẾT</div>
+            <div class="py-2.5 text-center border-r border-[#3f7049]">Thứ 2</div>
+            <div class="py-2.5 text-center border-r border-[#3f7049]">Thứ 3</div>
+            <div class="py-2.5 text-center border-r border-[#3f7049]">Thứ 4</div>
+            <div class="py-2.5 text-center border-r border-[#3f7049]">Thứ 5</div>
+            <div class="py-2.5 text-center border-r border-[#3f7049]">Thứ 6</div>
+            <div class="py-2.5 text-center">Thứ 7</div>
+          </div>
+
+          <!-- Khu vực Buổi Sáng (06:45 - 11:45) -->
+          <div id="morning-row" class="grid grid-cols-[72px_repeat(6,minmax(0,1fr))] bg-[#cfd2d0] relative" style="height: 295px;">
+            <!-- Các cột Thứ 2 -> Thứ 7 sẽ được render động bởi JS -->
+          </div>
+
+          <!-- Dải ngang Nghỉ trưa -->
+          <div class="grid grid-cols-[72px_repeat(6,minmax(0,1fr))] bg-[#2d5a36] text-white text-xs sm:text-sm font-medium border-y border-[#1f4226]">
+            <div class="py-1.5 text-center border-r border-[#3f7049] text-[10px]">11:45–12:30</div>
+            <div class="py-1.5 text-center border-r border-[#3f7049]">Nghỉ trưa</div>
+            <div class="py-1.5 text-center border-r border-[#3f7049]">Nghỉ trưa</div>
+            <div class="py-1.5 text-center border-r border-[#3f7049]">Nghỉ trưa</div>
+            <div class="py-1.5 text-center border-r border-[#3f7049]">Nghỉ trưa</div>
+            <div class="py-1.5 text-center border-r border-[#3f7049]">Nghỉ trưa</div>
+            <div class="py-1.5 text-center">Nghỉ trưa</div>
+          </div>
+
+          <!-- Khu vực Buổi Chiều (12:30 - 17:30) -->
+          <div id="afternoon-row" class="grid grid-cols-[72px_repeat(6,minmax(0,1fr))] bg-[#cfd2d0] relative" style="height: 295px;">
+            <!-- Các cột Thứ 2 -> Thứ 7 sẽ được render động bởi JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh điều hướng nhanh dưới chân lưới giống phong cách HUST -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-gray-200 px-4 py-2.5 shadow-sm">
+      <div class="flex items-center gap-2 text-xs text-gray-600">
+        <span class="inline-block w-3.5 h-3.5 rounded bg-[#0e8a2c] border border-[#085c1c]"></span>
+        <span>Lớp học đã chọn (Bấm để đổi lớp / sửa)</span>
+        <span class="inline-block w-3.5 h-3.5 rounded bg-[#dc2626] ml-2"></span>
+        <span>Trùng giờ học</span>
+        <span class="inline-block w-3.5 h-3.5 rounded bg-[#1d4ed8] ml-2"></span>
+        <span>Ghi chú cá nhân</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="cyclePreset(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-hust flex items-center gap-1">
+          <span>‹</span> Phương án trước
+        </button>
+        <span id="preset-counter" class="text-sm font-bold text-[#1d4525] px-2">
+          Phương án 1 / 3
+        </span>
+        <button onclick="cyclePreset(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-hust flex items-center gap-1">
+          Phương án sau <span>›</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bảng chọn nhanh từng học phần bên dưới để người dùng dễ tùy biến -->
+    <section class="mt-4 bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-gray-100">
+        <div>
+          <h2 class="text-sm font-bold text-gray-800">Danh Sách 7 Học Phần — Đổi Nhanh Lớp Học</h2>
+          <p class="text-xs text-gray-500">Thay đổi lớp ở bất kỳ môn nào dưới đây, bảng thời khóa biểu phía trên sẽ cập nhật ngay lập tức.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetToSavedOrDefault()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300">
+            Khôi phục mặc định
+          </button>
+        </div>
+      </div>
+
+      <div id="course-selector-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        <!-- Render 7 học phần bằng JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL / POPUP CHỈNH SỬA LỚP HỌC HOẶC THÊM GHI CHÚ -->
+  <div id="edit-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-200 animate-fade-in">
+      <div class="bg-[#2d5a36] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="font-bold text-base">Chỉnh sửa học phần</h3>
+          <p id="modal-subtitle" class="text-xs text-emerald-100 mt-0.5">Chọn lớp khác hoặc chỉnh ghi chú hiển thị</p>
+        </div>
+        <button onclick="closeEditModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none px-2">
+          &times;
+        </button>
+      </div>
+
+      <div id="modal-body" class="p-5 max-h-[75vh] overflow-y-auto space-y-4">
+        <!-- Nội dung động theo môn học hoặc ô trống -->
+      </div>
+
+      <div class="bg-gray-50 px-5 py-3 border-t border-gray-200 flex items-center justify-end gap-2">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-100">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SAO CHÉP DANH SÁCH MÃ LỚP -->
+  <div id="code-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-gray-200">
+      <div class="bg-[#2d5a36] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Danh Sách Mã Lớp Đăng Ký Tín Chỉ (Kỳ 20262)</h3>
+          <p class="text-xs text-emerald-100 mt-0.5">Sao chép nhanh mã lớp để nhập vào cổng đăng ký học tập</p>
+        </div>
+        <button onclick="closeCodeModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none px-2">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div id="code-table-container" class="overflow-x-auto border border-gray-200 rounded-xl">
+          <!-- Bảng mã lớp render bởi JS -->
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-emerald-900">Chuỗi mã lớp đăng ký nhanh:</div>
+            <div id="raw-codes-text" class="text-xs font-mono text-emerald-800 mt-0.5 break-all"></div>
+          </div>
+          <button onclick="copyAllCodes()" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-hust shrink-0">
+            Sao chép tất cả mã
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 px-5 py-3 border-t border-gray-200 flex justify-end">
+        <button onclick="closeCodeModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-100">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhỏ góc dưới -->
+  <div id="toast" class="fixed bottom-4 right-4 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Đã lưu thay đổi!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ CÁC MÃ LỚP TỪ FILE TKB KỲ 20262 (BAO GỒM CẢ MÃ CÙNG KHUNG GIỜ)
+    // =========================================================================
+    const COURSES_DATA = {
+      "ME2201": {
+        "code": "ME2201",
+        "name": "Đồ họa kỹ thuật II",
+        "options": [
+          {"id":"181123","codeDisplay":"181123","shortCode":"181123","thu":2,"time":"0645-0815","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181124","codeDisplay":"181124","shortCode":"181124","thu":2,"time":"0825-1005","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181125","codeDisplay":"181125","shortCode":"181125","thu":2,"time":"1015-1145","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181134","codeDisplay":"181134","shortCode":"181134","thu":2,"time":"1230-1400","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181135","codeDisplay":"181135","shortCode":"181135","thu":2,"time":"1410-1550","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181136","codeDisplay":"181136","shortCode":"181136","thu":2,"time":"1600-1730","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181126","codeDisplay":"181126","shortCode":"181126","thu":3,"time":"0645-0815","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181127","codeDisplay":"181127","shortCode":"181127","thu":3,"time":"0825-1005","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181128","codeDisplay":"181128","shortCode":"181128","thu":3,"time":"1015-1145","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181129","codeDisplay":"181129","shortCode":"181129","thu":4,"time":"0825-1005","kip":"Sáng","room":"D8-201","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181130","codeDisplay":"181130","shortCode":"181130","thu":4,"time":"1015-1145","kip":"Sáng","room":"D8-201","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181137","codeDisplay":"181137","shortCode":"181137","thu":4,"time":"1230-1400","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181138","codeDisplay":"181138","shortCode":"181138","thu":4,"time":"1410-1550","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181139","codeDisplay":"181139","shortCode":"181139","thu":4,"time":"1600-1730","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181131","codeDisplay":"181131","shortCode":"181131","thu":5,"time":"0645-0815","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181132","codeDisplay":"181132","shortCode":"181132","thu":5,"time":"0825-1005","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181133","codeDisplay":"181133","shortCode":"181133","thu":5,"time":"1015-1145","kip":"Sáng","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70S"},
+          {"id":"181140","codeDisplay":"181140","shortCode":"181140","thu":6,"time":"1230-1400","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"},
+          {"id":"181141","codeDisplay":"181141","shortCode":"181141","thu":6,"time":"1410-1550","kip":"Chiều","room":"D8-207","type":"LT+BT","weeks":"22,25-31,33-40","note":"(BTL)-Khối kỹ thuật-K70C"}
+        ]
+      },
+      "ME3171": {
+        "code": "ME3171",
+        "name": "Công nghệ chế tạo máy",
+        "options": [
+          {"id":"179214","codeDisplay":"179214","shortCode":"179214","thu":6,"time":"0645-0910","kip":"Sáng","room":"D4-304","type":"LT+BT","weeks":"22,26,28,30,33,35,37,39","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179215","codeDisplay":"179215","shortCode":"179215","thu":6,"time":"0645-0910","kip":"Sáng","room":"D4-304","type":"LT+BT","weeks":"25,27,29,31,34,36,38,40","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179216","codeDisplay":"179216","shortCode":"179216","thu":6,"time":"0920-1145","kip":"Sáng","room":"D4-304","type":"LT+BT","weeks":"22,26,28,30,33,35,37,39","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179217","codeDisplay":"179217","shortCode":"179217","thu":6,"time":"0920-1145","kip":"Sáng","room":"D4-304","type":"LT+BT","weeks":"25,27,29,31,34,36,38,40","note":"(Blend)-KT ôtô-CKĐL-K69S"}
+        ]
+      },
+      "SSH1151": {
+        "code": "SSH1151",
+        "name": "Tư tưởng Hồ Chí Minh",
+        "options": [
+          // Thứ 2 Chiều 12:30-14:55 (Cụm K69C)
+          {"id":"180791","codeDisplay":"180790 (LT) + 180791 (BT)","shortCode":"180790 • 180791","thu":2,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180792","codeDisplay":"180790 (LT) + 180792 (BT)","shortCode":"180790 • 180792","thu":2,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180793","codeDisplay":"180790 (LT) + 180793 (BT)","shortCode":"180790 • 180793","thu":2,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 2 Chiều 15:05-17:30 (Cụm K69C)
+          {"id":"180795","codeDisplay":"180794 (LT) + 180795 (BT)","shortCode":"180794 • 180795","thu":2,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180796","codeDisplay":"180794 (LT) + 180796 (BT)","shortCode":"180794 • 180796","thu":2,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180797","codeDisplay":"180794 (LT) + 180797 (BT)","shortCode":"180794 • 180797","thu":2,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 3 Sáng 06:45-09:10 (Cụm K69S + K71)
+          {"id":"180763","codeDisplay":"180762 (LT) + 180763 (BT)","shortCode":"180762 • 180763","thu":3,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180764","codeDisplay":"180762 (LT) + 180764 (BT)","shortCode":"180762 • 180764","thu":3,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180765","codeDisplay":"180762 (LT) + 180765 (BT)","shortCode":"180762 • 180765","thu":3,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          // Thứ 3 Sáng 09:20-11:45 (Cụm K69S + các lớp K71 cùng giờ)
+          {"id":"180767","codeDisplay":"180766 (LT) + 180767 (BT)","shortCode":"180766 • 180767","thu":3,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180768","codeDisplay":"180766 (LT) + 180768 (BT)","shortCode":"180766 • 180768","thu":3,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180769","codeDisplay":"180766 (LT) + 180769 (BT)","shortCode":"180766 • 180769","thu":3,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          {"id":"177703","codeDisplay":"177702 (LT) + 177703 (BT)","shortCode":"177702 • 177703","thu":3,"time":"0920-1145","kip":"Sáng","room":"D9-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Dự phòng K71 • Cùng khung giờ"},
+          {"id":"177704","codeDisplay":"177702 (LT) + 177704 (BT)","shortCode":"177702 • 177704","thu":3,"time":"0920-1145","kip":"Sáng","room":"D9-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Dự phòng K71 • Cùng khung giờ"},
+          // Thứ 3 Chiều 12:30-14:55 (Cụm K69C + K71 cùng giờ)
+          {"id":"180799","codeDisplay":"180798 (LT) + 180799 (BT)","shortCode":"180798 • 180799","thu":3,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180800","codeDisplay":"180798 (LT) + 180800 (BT)","shortCode":"180798 • 180800","thu":3,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180801","codeDisplay":"180798 (LT) + 180801 (BT)","shortCode":"180798 • 180801","thu":3,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          {"id":"177751","codeDisplay":"177750 (LT) + 177751 (BT)","shortCode":"177750 • 177751","thu":3,"time":"1230-1455","kip":"Chiều","room":"D9-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Dự phòng K71 • Cùng khung giờ"},
+          // Thứ 3 Chiều 15:05-17:30 (Cụm K69C)
+          {"id":"180803","codeDisplay":"180802 (LT) + 180803 (BT)","shortCode":"180802 • 180803","thu":3,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180804","codeDisplay":"180802 (LT) + 180804 (BT)","shortCode":"180802 • 180804","thu":3,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180805","codeDisplay":"180802 (LT) + 180805 (BT)","shortCode":"180802 • 180805","thu":3,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 4 Chiều 12:30-14:55 & 15:05-17:30
+          {"id":"180807","codeDisplay":"180806 (LT) + 180807 (BT)","shortCode":"180806 • 180807","thu":4,"time":"1230-1455","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180808","codeDisplay":"180806 (LT) + 180808 (BT)","shortCode":"180806 • 180808","thu":4,"time":"1230-1455","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180809","codeDisplay":"180806 (LT) + 180809 (BT)","shortCode":"180806 • 180809","thu":4,"time":"1230-1455","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          {"id":"180811","codeDisplay":"180810 (LT) + 180811 (BT)","shortCode":"180810 • 180811","thu":4,"time":"1505-1730","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180812","codeDisplay":"180810 (LT) + 180812 (BT)","shortCode":"180810 • 180812","thu":4,"time":"1505-1730","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180813","codeDisplay":"180810 (LT) + 180813 (BT)","shortCode":"180810 • 180813","thu":4,"time":"1505-1730","kip":"Chiều","room":"D6-306","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 5 Sáng & Chiều
+          {"id":"180771","codeDisplay":"180770 (LT) + 180771 (BT)","shortCode":"180770 • 180771","thu":5,"time":"0645-0910","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180772","codeDisplay":"180770 (LT) + 180772 (BT)","shortCode":"180770 • 180772","thu":5,"time":"0645-0910","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180773","codeDisplay":"180770 (LT) + 180773 (BT)","shortCode":"180770 • 180773","thu":5,"time":"0645-0910","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          {"id":"180775","codeDisplay":"180774 (LT) + 180775 (BT)","shortCode":"180774 • 180775","thu":5,"time":"0920-1145","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180776","codeDisplay":"180774 (LT) + 180776 (BT)","shortCode":"180774 • 180776","thu":5,"time":"0920-1145","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180777","codeDisplay":"180774 (LT) + 180777 (BT)","shortCode":"180774 • 180777","thu":5,"time":"0920-1145","kip":"Sáng","room":"D3-5-201","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          {"id":"180815","codeDisplay":"180814 (LT) + 180815 (BT)","shortCode":"180814 • 180815","thu":5,"time":"1230-1455","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180816","codeDisplay":"180814 (LT) + 180816 (BT)","shortCode":"180814 • 180816","thu":5,"time":"1230-1455","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180817","codeDisplay":"180814 (LT) + 180817 (BT)","shortCode":"180814 • 180817","thu":5,"time":"1230-1455","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          {"id":"180819","codeDisplay":"180818 (LT) + 180819 (BT)","shortCode":"180818 • 180819","thu":5,"time":"1505-1730","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180820","codeDisplay":"180818 (LT) + 180820 (BT)","shortCode":"180818 • 180820","thu":5,"time":"1505-1730","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180821","codeDisplay":"180818 (LT) + 180821 (BT)","shortCode":"180818 • 180821","thu":5,"time":"1505-1730","kip":"Chiều","room":"D6-407","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 6 Sáng & Chiều
+          {"id":"180779","codeDisplay":"180778 (LT) + 180779 (BT)","shortCode":"180778 • 180779","thu":6,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180780","codeDisplay":"180778 (LT) + 180780 (BT)","shortCode":"180778 • 180780","thu":6,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180781","codeDisplay":"180778 (LT) + 180781 (BT)","shortCode":"180778 • 180781","thu":6,"time":"0645-0910","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          {"id":"180783","codeDisplay":"180782 (LT) + 180783 (BT)","shortCode":"180782 • 180783","thu":6,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180784","codeDisplay":"180782 (LT) + 180784 (BT)","shortCode":"180782 • 180784","thu":6,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180785","codeDisplay":"180782 (LT) + 180785 (BT)","shortCode":"180782 • 180785","thu":6,"time":"0920-1145","kip":"Sáng","room":"D9-301","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"},
+          {"id":"180823","codeDisplay":"180822 (LT) + 180823 (BT)","shortCode":"180822 • 180823","thu":6,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180824","codeDisplay":"180822 (LT) + 180824 (BT)","shortCode":"180822 • 180824","thu":6,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180825","codeDisplay":"180822 (LT) + 180825 (BT)","shortCode":"180822 • 180825","thu":6,"time":"1230-1455","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          {"id":"180827","codeDisplay":"180826 (LT) + 180827 (BT)","shortCode":"180826 • 180827","thu":6,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69C"},
+          {"id":"180828","codeDisplay":"180826 (LT) + 180828 (BT)","shortCode":"180826 • 180828","thu":6,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69C"},
+          {"id":"180829","codeDisplay":"180826 (LT) + 180829 (BT)","shortCode":"180826 • 180829","thu":6,"time":"1505-1730","kip":"Chiều","room":"TC-401","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69C"},
+          // Thứ 7 Sáng
+          {"id":"180787","codeDisplay":"180786 (LT) + 180787 (BT)","shortCode":"180786 • 180787","thu":7,"time":"0920-1145","kip":"Sáng","room":"D3-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 1 • LLCT-K69S"},
+          {"id":"180788","codeDisplay":"180786 (LT) + 180788 (BT)","shortCode":"180786 • 180788","thu":7,"time":"0920-1145","kip":"Sáng","room":"D3-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 2 • LLCT-K69S"},
+          {"id":"180789","codeDisplay":"180786 (LT) + 180789 (BT)","shortCode":"180786 • 180789","thu":7,"time":"0920-1145","kip":"Sáng","room":"D3-101","type":"LT+BT","weeks":"22,25-40 (LT/BT xen kẽ)","note":"Nhóm BT 3 • LLCT-K69S"}
+        ]
+      },
+      "TE3021": {
+        "code": "TE3021",
+        "name": "Lý thuyết động cơ ô tô",
+        "options": [
+          {"id":"179230","codeDisplay":"179230","shortCode":"179230","thu":2,"time":"0645-1005","kip":"Sáng","room":"D4-406","type":"LT+BT","weeks":"22,25-31,33-40","note":"KT ôtô-K69S"},
+          {"id":"179231","codeDisplay":"179231","shortCode":"179231","thu":5,"time":"0645-1005","kip":"Sáng","room":"D4-406","type":"LT+BT","weeks":"22,25-31,33-40","note":"KT ôtô-K69S"}
+        ]
+      },
+      "TE3400": {
+        "code": "TE3400",
+        "name": "Máy thủy khí",
+        "options": [
+          {"id":"179222","codeDisplay":"179222","shortCode":"179222","thu":4,"time":"0920-1145","kip":"Sáng","room":"D4-306","type":"LT+BT","weeks":"22,26,28,30,33,35,37,39","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179220","codeDisplay":"179220","shortCode":"179220","thu":6,"time":"0645-0910","kip":"Sáng","room":"D4-305","type":"LT+BT","weeks":"22,26,28,30,33,35,37,39","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179221","codeDisplay":"179221","shortCode":"179221","thu":6,"time":"0645-0910","kip":"Sáng","room":"D4-305","type":"LT+BT","weeks":"25,27,29,31,34,36,38,40","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179218","codeDisplay":"179218","shortCode":"179218","thu":6,"time":"0920-1145","kip":"Sáng","room":"D4-305","type":"LT+BT","weeks":"22,26,28,30,33,35,37,39","note":"(Blend)-KT ôtô-CKĐL-K69S"},
+          {"id":"179219","codeDisplay":"179219","shortCode":"179219","thu":6,"time":"0920-1145","kip":"Sáng","room":"D4-305","type":"LT+BT","weeks":"25,27,29,31,34,36,38,40","note":"(Blend)-KT ôtô-CKĐL-K69S"}
+        ]
+      },
+      "TE4031": {
+        "code": "TE4031",
+        "name": "Thiết kế động cơ ô tô",
+        "options": [
+          {"id":"179269","codeDisplay":"179269","shortCode":"179269","thu":2,"time":"1410-1730","kip":"Chiều","room":"D7-306","type":"LT+BT","weeks":"22,25-31,33-40","note":"KT ôtô-K68C"}
+        ]
+      },
+      "TE4060": {
+        "code": "TE4060",
+        "name": "Các nguồn động lực trên ô tô",
+        "options": [
+          {"id":"179270","codeDisplay":"179270","shortCode":"179270","thu":3,"time":"1505-1730","kip":"Chiều","room":"D9-405","type":"LT+BT","weeks":"22,25-31,33-40","note":"KT ôtô-K68C"}
+        ]
+      }
+    };
+
+    // Các phương án mẫu tối ưu sẵn có (đảm bảo không bao giờ trùng 2 ngày 17:30)
+    const PRESETS = {
+      pa1: {
+        name: "PA 1: Tối ưu nhất (Nghỉ T4)",
+        index: 1,
+        selections: {
+          ME2201: "181133", // Sáng T5 10:15-11:45
+          ME3171: "179216", // Sáng T6 09:20-11:45 (tuần lẻ)
+          SSH1151: "180767", // Sáng T3 09:20-11:45
+          TE3021: "179231", // Sáng T5 06:45-10:05
+          TE3400: "179219", // Sáng T6 09:20-11:45 (tuần chẵn)
+          TE4031: "179269", // Chiều T2 14:10-17:30 (17:30 ngày 1)
+          TE4060: "179270"  // Chiều T3 15:05-17:30 (17:30 ngày 2)
+        }
+      },
+      pa2: {
+        name: "PA 2: Dự phòng (Đổi ME2201 sang T3)",
+        index: 2,
+        selections: {
+          ME2201: "181127", // Sáng T3 08:25-10:05
+          ME3171: "179216", // Sáng T6 09:20-11:45
+          SSH1151: "180799", // Chiều T3 12:30-14:55
+          TE3021: "179231", // Sáng T5 06:45-10:05
+          TE3400: "179219", // Sáng T6 09:20-11:45
+          TE4031: "179269", // Chiều T2 14:10-17:30
+          TE4060: "179270"  // Chiều T3 15:05-17:30
+        }
+      },
+      pa3: {
+        name: "PA 3: Giống ảnh mẫu",
+        index: 3,
+        selections: {
+          ME2201: "181134", // Chiều T2 12:30-14:00
+          ME3171: "179216", // Sáng T6 09:20-11:45
+          SSH1151: "180823", // Chiều T6 12:30-14:55
+          TE3021: "179231", // Sáng T5 06:45-10:05
+          TE3400: "179219", // Sáng T6 09:20-11:45
+          TE4031: "179269", // Chiều T2 14:10-17:30
+          TE4060: "179270"  // Chiều T3 15:05-17:30
+        }
+      }
+    };
+
+    const PRESET_KEYS = ['pa1', 'pa2', 'pa3'];
+
+    // Trạng thái ứng dụng
+    let state = {
+      activePreset: 'pa1',
+      selections: { ...PRESETS.pa1.selections },
+      customOverrides: {}, // { [courseCode]: { room, customNote, hidden } }
+      personalEvents: []   // [{ id, thu, kip, time, title, note }]
+    };
+
+    // =========================================================================
+    // 2. HÀM TIỆN ÍCH XỬ LÝ THỜI GIAN & KIỂM TRA TRÙNG LỊCH
+    // =========================================================================
+    function parseTimeRange(timeStr) {
+      // "0645-1005" -> { startMin: 405, endMin: 605, label: "6h45 - 10h05" }
+      const [s, e] = timeStr.split('-');
+      const sh = parseInt(s.slice(0, 2), 10);
+      const sm = parseInt(s.slice(2, 4), 10);
+      const eh = parseInt(e.slice(0, 2), 10);
+      const em = parseInt(e.slice(2, 4), 10);
+      const startMin = sh * 60 + sm;
+      const endMin = eh * 60 + em;
+      const label = `${sh}h${s.slice(2, 4)} - ${eh}h${e.slice(2, 4)}`;
+      return { startMin, endMin, label };
+    }
+
+    function expandWeeks(weekStr) {
+      // Chuyển chuỗi tuần "22,26,28,30,33,35,37,39" hoặc "22,25-31,33-40" thành Set các số tuần
+      if (!weekStr || weekStr.includes('xen kẽ')) {
+        // SSH1151 học tất cả các tuần 22, 25..40 (luân phiên LT và BT)
+        const set = new Set([22]);
+        for (let w = 25; w <= 40; w++) set.add(w);
+        return set;
+      }
+      const result = new Set();
+      const parts = weekStr.split(',');
+      for (const p of parts) {
+        const trimmed = p.trim();
+        if (trimmed.includes('-')) {
+          const [a, b] = trimmed.split('-').map(Number);
+          for (let i = a; i <= b; i++) result.add(i);
+        } else {
+          const num = parseInt(trimmed, 10);
+          if (!isNaN(num)) result.add(num);
+        }
+      }
+      return result;
+    }
+
+    function hasWeekOverlap(weeksA, weeksB) {
+      const setA = expandWeeks(weeksA);
+      const setB = expandWeeks(weeksB);
+      for (const w of setA) {
+        if (setB.has(w)) return true;
+      }
+      return false;
+    }
+
+    function isTimeOverlap(timeA, timeB) {
+      const a = parseTimeRange(timeA);
+      const b = parseTimeRange(timeB);
+      return a.startMin < b.endMin && b.startMin < a.endMin;
+    }
+
+    function isBlendAlternating(weeksStr) {
+      // Kiểm tra lớp học cách tuần (ví dụ ME3171, TE3400) để hiển thị dòng tuần màu xanh dương
+      return weeksStr && !weeksStr.includes('-') && weeksStr.split(',').length >= 6;
+    }
+
+    function getActiveClasses() {
+      const list = [];
+      for (const courseCode of Object.keys(COURSES_DATA)) {
+        const override = state.customOverrides[courseCode] || {};
+        if (override.hidden) continue;
+        const selectedId = state.selections[courseCode];
+        const course = COURSES_DATA[courseCode];
+        const opt = course.options.find(o => o.id === selectedId);
+        if (opt) {
+          list.push({
+            ...opt,
+            courseCode: course.code,
+            courseName: course.name,
+            room: override.room || opt.room,
+            customNote: override.customNote || ''
+          });
+        }
+      }
+      return list;
+    }
+
+    function detectConflicts(classes) {
+      const conflictIds = new Set();
+      const conflictPairs = [];
+      for (let i = 0; i < classes.length; i++) {
+        for (let j = i + 1; j < classes.length; j++) {
+          const a = classes[i];
+          const b = classes[j];
+          if (a.thu === b.thu && a.kip === b.kip) {
+            if (isTimeOverlap(a.time, b.time) && hasWeekOverlap(a.weeks, b.weeks)) {
+              conflictIds.add(a.courseCode);
+              conflictIds.add(b.courseCode);
+              conflictPairs.push(`${a.courseCode} & ${b.courseCode} (Thứ ${a.thu})`);
+            }
+          }
+        }
+      }
+      return { conflictIds, conflictPairs };
+    }
+
+    // =========================================================================
+    // 3. RENDER LƯỚI THỜI KHÓA BIỂU HUST (SÁNG / NGHỈ TRƯA / CHIỀU)
+    // =========================================================================
+    function renderTimetable() {
+      const morningRow = document.getElementById('morning-row');
+      const afternoonRow = document.getElementById('afternoon-row');
+      morningRow.innerHTML = '';
+      afternoonRow.innerHTML = '';
+
+      const activeClasses = getActiveClasses();
+      const { conflictIds, conflictPairs } = detectConflicts(activeClasses);
+
+      // Khung chuẩn: Sáng 06:45 (405p) -> 11:45 (705p) = 300 phút
+      // Chiều 12:30 (750p) -> 17:30 (1050p) = 300 phút
+      const MORNING_START = 6 * 60 + 45;
+      const MORNING_SPAN = 300;
+      const AFTERNOON_START = 12 * 60 + 30;
+      const AFTERNOON_SPAN = 300;
+
+      morningRow.appendChild(createTimeRail('Sáng'));
+      afternoonRow.appendChild(createTimeRail('Chiều'));
+
+      for (let thu = 2; thu <= 7; thu++) {
+        // --- CỘT SÁNG ---
+        const mCol = createDayColumn(thu, 'Sáng', MORNING_START, MORNING_SPAN, activeClasses, conflictIds);
+        morningRow.appendChild(mCol);
+
+        // --- CỘT CHIỀU ---
+        const aCol = createDayColumn(thu, 'Chiều', AFTERNOON_START, AFTERNOON_SPAN, activeClasses, conflictIds);
+        afternoonRow.appendChild(aCol);
+      }
+
+      renderStatusBar(activeClasses, conflictPairs);
+      renderCourseSelectors(activeClasses, conflictIds);
+      saveToLocalStorage();
+    }
+
+    const HUST_PERIODS = {
+      'Sáng': [
+        ['06:45','07:30','0645-0730'], ['07:30','08:15','0730-0815'],
+        ['08:25','09:10','0825-0910'], ['09:20','10:05','0920-1005'],
+        ['10:15','11:00','1015-1100'], ['11:00','11:45','1100-1145']
+      ],
+      'Chiều': [
+        ['12:30','13:15','1230-1315'], ['13:15','14:00','1315-1400'],
+        ['14:10','14:55','1410-1455'], ['15:05','15:50','1505-1550'],
+        ['16:00','16:45','1600-1645'], ['16:45','17:30','1645-1730']
+      ]
+    };
+
+    function createTimeRail(kip) {
+      const rail = document.createElement('div');
+      rail.className = 'relative h-full bg-slate-100 border-r border-slate-300';
+      HUST_PERIODS[kip].forEach((period, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'absolute left-0 right-0 flex flex-col items-center justify-center border-b border-dashed border-slate-300 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 transition-colors px-0.5';
+        btn.style.top = `${index * (100 / 6)}%`;
+        btn.style.height = `${100 / 6}%`;
+        btn.title = `Thêm lịch vào tiết ${index + 1}: ${period[0]}–${period[1]}`;
+        btn.innerHTML = `<span class="text-[10px] font-bold">Tiết ${index + 1}</span><span class="text-[9px] leading-tight">${period[0]}</span><span class="text-[9px] leading-tight">${period[1]}</span>`;
+        btn.addEventListener('click', () => openPersonalEventModal(2, kip, null, period[2]));
+        rail.appendChild(btn);
+      });
+      return rail;
+    }
+
+    function createDayColumn(thu, kip, baseStart, baseSpan, activeClasses, conflictIds) {
+      const col = document.createElement('div');
+      col.className = `relative h-full border-r ${thu === 7 ? 'border-r-0' : 'border-[#b5b9b7]'} group`;
+
+      // Nút "+" hiện nhẹ khi hover vào vùng trống để thêm lịch cá nhân
+      const addHint = document.createElement('button');
+      addHint.type = 'button';
+      addHint.title = `Thêm ghi chú / lịch cá nhân vào ${kip} Thứ ${thu}`;
+      addHint.className = 'opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1.5 right-1.5 bg-white/85 hover:bg-white text-[#2d5a36] text-[11px] font-semibold px-2 py-0.5 rounded shadow-sm border border-gray-300 z-10';
+      addHint.textContent = '+ Ghi chú';
+      addHint.onclick = (e) => {
+        e.stopPropagation();
+        openPersonalEventModal(thu, kip);
+      };
+      col.appendChild(addHint);
+
+      // Lọc các lớp thuộc Thứ & Kíp này
+      const dayClasses = activeClasses.filter(c => c.thu === thu && c.kip === kip);
+
+      // Sắp xếp theo giờ bắt đầu
+      dayClasses.sort((a, b) => parseTimeRange(a.time).startMin - parseTimeRange(b.time).startMin);
+
+      // Phân chia cột ngang (layout columns) khi 2 lớp trùng khung giờ (như 2 lớp Blend cách tuần Sáng T6)
+      const layoutItems = dayClasses.map(item => ({
+        item,
+        range: parseTimeRange(item.time),
+        colIndex: 0,
+        totalCols: 1
+      }));
+
+      for (let i = 0; i < layoutItems.length; i++) {
+        for (let j = i + 1; j < layoutItems.length; j++) {
+          const a = layoutItems[i];
+          const b = layoutItems[j];
+          if (a.range.startMin < b.range.endMin && b.range.startMin < a.range.endMin) {
+            b.colIndex = a.colIndex + 1;
+            const maxCol = Math.max(a.totalCols, b.colIndex + 1);
+            a.totalCols = maxCol;
+            b.totalCols = maxCol;
+          }
+        }
+      }
+
+      // Render từng thẻ môn học
+      for (const entry of layoutItems) {
+        const { item, range, colIndex, totalCols } = entry;
+        const topPct = Math.max(0, ((range.startMin - baseStart) / baseSpan) * 100);
+        const heightPct = Math.min(100 - topPct, ((range.endMin - range.startMin) / baseSpan) * 100);
+        const widthPct = 100 / totalCols;
+        const leftPct = colIndex * widthPct;
+
+        const isConflict = conflictIds.has(item.courseCode);
+        const showAlternatingWeeks = isBlendAlternating(item.weeks);
+
+        const card = document.createElement('div');
+        card.className = `course-card absolute cursor-pointer overflow-hidden flex flex-col justify-start px-2 py-1.5 border ${
+          isConflict
+            ? 'bg-[#dc2626] border-[#991b1b] text-white'
+            : 'bg-[#0e8a2c] border-[#09631f] text-black'
+        }`;
+        card.style.top = `${topPct}%`;
+        card.style.height = `${heightPct}%`;
+        card.style.left = `${leftPct}%`;
+        card.style.width = `${widthPct}%`;
+        card.style.zIndex = 12;
+
+        // Dòng 1: Khung giờ & Phòng (màu xanh lá sáng giống ảnh mẫu)
+        const line1 = document.createElement('div');
+        line1.className = `text-[11.5px] sm:text-[12px] font-semibold leading-tight ${
+          isConflict ? 'text-yellow-200' : 'text-[#52ff6f]'
+        }`;
+        line1.textContent = `${range.label} • ${item.room}`;
+        card.appendChild(line1);
+
+        // Dòng 2: Mã lớp • Tên môn • Loại lớp (hoặc tách 2 dòng LT / BT cho SSH1151)
+        if (item.courseCode === 'SSH1151' && item.shortCode.includes('•')) {
+          const [ltCode, btCode] = item.shortCode.split('•').map(s => s.trim());
+          const lineLT = document.createElement('div');
+          lineLT.className = `text-[11.5px] sm:text-[12px] font-medium leading-snug mt-0.5 ${isConflict ? 'text-white' : 'text-gray-950'}`;
+          lineLT.textContent = `${ltCode} • ${item.courseName} • LT`;
+          card.appendChild(lineLT);
+
+          const lineBT = document.createElement('div');
+          lineBT.className = `text-[11.5px] sm:text-[12px] font-medium leading-snug ${isConflict ? 'text-white' : 'text-gray-950'}`;
+          lineBT.textContent = `${btCode} • ${item.courseName} • BT`;
+          card.appendChild(lineBT);
+        } else {
+          const line2 = document.createElement('div');
+          line2.className = `text-[11.5px] sm:text-[12px] font-medium leading-snug mt-0.5 ${isConflict ? 'text-white' : 'text-gray-950'}`;
+          line2.textContent = `${item.shortCode} • ${item.courseName} • ${item.type}`;
+          card.appendChild(line2);
+        }
+
+        // Dòng 3: Tuần học nếu là lớp Blend cách tuần (màu xanh dương sáng giống ảnh mẫu)
+        if (showAlternatingWeeks) {
+          const line3 = document.createElement('div');
+          line3.className = `text-[11px] font-medium leading-tight mt-0.5 ${
+            isConflict ? 'text-yellow-100' : 'text-[#38bdf8]'
+          }`;
+          line3.textContent = `• Tuần ${item.weeks}`;
+          card.appendChild(line3);
+        }
+
+        // Dòng ghi chú cá nhân nếu người dùng tự thêm
+        if (item.customNote) {
+          const noteBadge = document.createElement('div');
+          noteBadge.className = 'mt-1 inline-block bg-black/25 text-white text-[10.5px] px-1.5 py-0.5 rounded truncate max-w-full';
+          noteBadge.textContent = `✎ ${item.customNote}`;
+          card.appendChild(noteBadge);
+        }
+
+        // Nhãn cảnh báo trùng giờ
+        if (isConflict) {
+          const warn = document.createElement('div');
+          warn.className = 'mt-auto pt-0.5 text-[10.5px] font-bold text-yellow-200';
+          warn.textContent = '⚠ TRÙNG LỊCH HỌC';
+          card.appendChild(warn);
+        }
+
+        card.onclick = (e) => {
+          e.stopPropagation();
+          openCourseEditModal(item.courseCode);
+        };
+
+        col.appendChild(card);
+      }
+
+      // Render các ghi chú cá nhân (nếu người dùng thêm vào ô trống)
+      const dayNotes = state.personalEvents.filter(ev => ev.thu === thu && ev.kip === kip);
+      dayNotes.forEach((ev, idx) => {
+        const range = parseTimeRange(ev.time);
+        const topPct = Math.max(0, ((range.startMin - baseStart) / baseSpan) * 100);
+        const heightPct = Math.min(100 - topPct, ((range.endMin - range.startMin) / baseSpan) * 100);
+
+        const noteCard = document.createElement('div');
+        noteCard.className = 'course-card absolute right-1 left-1 bg-[#1e40af]/90 border border-[#1e3a8a] text-white px-2 py-1 rounded shadow-sm cursor-pointer z-15';
+        noteCard.style.top = `${topPct}%`;
+        noteCard.style.height = `${Math.max(heightPct, 18)}%`;
+        noteCard.innerHTML = `
+          <div class="text-[11px] font-semibold text-sky-200 flex justify-between items-center">
+            <span>${range.label} • Ghi chú cá nhân</span>
+            <span class="text-xs opacity-80">✎</span>
+          </div>
+          <div class="text-xs font-bold truncate">${ev.title}</div>
+          ${ev.note ? `<div class="text-[10.5px] text-blue-100 truncate">${ev.note}</div>` : ''}
+        `;
+        noteCard.onclick = (e) => {
+          e.stopPropagation();
+          openPersonalEventModal(thu, kip, ev.id);
+        };
+        col.appendChild(noteCard);
+      });
+
+      return col;
+    }
+
+    // =========================================================================
+    // 4. THANH ĐÁNH GIÁ RÀNG BUỘC & BỘ CHỌN NHANH BÊN DƯỚI
+    // =========================================================================
+    function renderStatusBar(activeClasses, conflictPairs) {
+      const bar = document.getElementById('status-bar');
+
+      const allDays = [2, 3, 4, 5, 6, 7];
+      const busyDays = new Set(activeClasses.map(c => c.thu));
+      const freeDays = allDays.filter(d => !busyDays.has(d)).map(d => `Thứ ${d}`);
+
+      const earlyCount = activeClasses.filter(c => c.time.startsWith('0645')).length;
+      const lateClasses = activeClasses.filter(c => c.time.endsWith('1730'));
+      const lateCount = lateClasses.length;
+
+      // Kiểm tra xem có 2 môn kết thúc 17:30 bị trùng vào cùng 1 ngày không
+      const lateDaysMap = {};
+      const duplicateLateDays = [];
+      for (const c of lateClasses) {
+        if (lateDaysMap[c.thu]) {
+          duplicateLateDays.push(`Thứ ${c.thu}`);
+        }
+        lateDaysMap[c.thu] = true;
+      }
+
+      // Kiểm tra thông trưa 11:45 -> 12:30 trong cùng 1 ngày
+      const lunchRushDays = [];
+      for (const d of allDays) {
+        const has1145 = activeClasses.some(c => c.thu === d && c.time.endsWith('1145'));
+        const has1230 = activeClasses.some(c => c.thu === d && c.time.startsWith('1230'));
+        if (has1145 && has1230) lunchRushDays.push(`Thứ ${d}`);
+      }
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold ${
+            conflictPairs.length === 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'
+          }">
+            ${conflictPairs.length === 0 ? '✅ Không trùng giờ' : `❌ Trùng lịch: ${conflictPairs.join(', ')}`}
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium bg-sky-50 text-sky-900 border border-sky-200">
+            📅 Ngày nghỉ trọn tuần: <strong>${freeDays.length > 0 ? freeDays.join(', ') + ', CN' : 'Chủ nhật'}</strong>
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium ${
+            duplicateLateDays.length > 0 ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-900 border border-amber-200'
+          }">
+            ⏰ Ca 6h45: <strong>${earlyCount} buổi</strong> • Ca 17h30: <strong>${lateCount} buổi (${lateClasses.map(c => 'T' + c.thu).join(', ')})</strong>${
+              duplicateLateDays.length > 0 ? ` — ⚠ Trùng 17h30 vào ${duplicateLateDays.join(', ')}!` : ''
+            }
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium ${
+            lunchRushDays.length === 0 ? 'bg-gray-100 text-gray-700' : 'bg-orange-50 text-orange-800 border border-orange-200'
+          }">
+            🍱 Thông trưa (11h45 → 12h30): <strong>${lunchRushDays.length === 0 ? 'Không có' : lunchRushDays.join(', ')}</strong>
+          </span>
+        </div>
+
+        <div class="text-[11px] text-gray-500">
+          Hiển thị: <strong>${activeClasses.length}/7</strong> học phần
+        </div>
+      `;
+    }
+
+    function renderCourseSelectors(activeClasses, conflictIds) {
+      const container = document.getElementById('course-selector-grid');
+      container.innerHTML = '';
+
+      for (const code of Object.keys(COURSES_DATA)) {
+        const course = COURSES_DATA[code];
+        const selectedId = state.selections[code];
+        const currentOpt = course.options.find(o => o.id === selectedId) || course.options[0];
+        const override = state.customOverrides[code] || {};
+        const isConflict = conflictIds.has(code);
+
+        // Đếm số mã lớp khác có cùng khung giờ (dự phòng khi hết slot)
+        const sameSlotCount = course.options.filter(
+          o => o.id !== currentOpt.id && o.thu === currentOpt.thu && o.time === currentOpt.time
+        ).length;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-3 transition-all ${
+          override.hidden
+            ? 'bg-gray-50 border-gray-200 opacity-65'
+            : isConflict
+            ? 'bg-red-50/70 border-red-300'
+            : 'bg-white border-gray-200 hover:border-[#2d5a36]'
+        }`;
+
+        const optionsHtml = course.options.map(opt => {
+          const r = parseTimeRange(opt.time);
+          const weekTag = isBlendAlternating(opt.weeks) ? ` • Tuần ${opt.weeks.split(',')[0]}...` : '';
+          return `<option value="${opt.id}" ${opt.id === selectedId ? 'selected' : ''}>
+            ${opt.shortCode} | T${opt.thu} (${r.label}) • ${opt.room}${weekTag}
+          </option>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#2d5a36] text-white">${course.code}</span>
+                ${
+                  sameSlotCount > 0
+                    ? `<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">+${sameSlotCount} mã cùng giờ</span>`
+                    : ''
+                }
+              </div>
+              <div class="text-xs font-bold text-gray-800 mt-1">${course.name}</div>
+            </div>
+            <button onclick="openCourseEditModal('${code}')" class="text-[11px] font-semibold text-[#0e7a2b] hover:underline shrink-0">
+              Mã cùng giờ / Sửa ✎
+            </button>
+          </div>
+
+          <select onchange="changeCourseOption('${code}', this.value)" class="w-full text-xs border border-gray-300 rounded-lg px-2 py-1.5 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#2d5a36]">
+            ${optionsHtml}
+          </select>
+        `;
+
+        container.appendChild(card);
+      }
+    }
+
+    // =========================================================================
+    // 5. MODAL CHỈNH SỬA CHI TIẾT TỪNG MÔN & GHI CHÚ CÁ NHÂN
+    // =========================================================================
+    function openCourseEditModal(courseCode) {
+      const course = COURSES_DATA[courseCode];
+      const selectedId = state.selections[courseCode];
+      const override = state.customOverrides[courseCode] || {};
+      const currentOpt = course.options.find(o => o.id === selectedId) || course.options[0];
+
+      document.getElementById('modal-title').textContent = `${course.code} — ${course.name}`;
+      document.getElementById('modal-subtitle').textContent = `Có ${course.options.length} mã lớp trong kỳ 20262 • Đang chọn: Thứ ${currentOpt.thu} (${parseTimeRange(currentOpt.time).label})`;
+
+      const otherClasses = getActiveClasses().filter(c => c.courseCode !== courseCode);
+
+      // Tách nhóm 1: Các mã lớp có CÙNG THỨ & KHUNG GIỜ với lớp đang chọn (để dự phòng hết slot mà không đổi lịch)
+      const sameSlotOptions = course.options.filter(
+        opt => opt.thu === currentOpt.thu && opt.time === currentOpt.time
+      );
+      // Nhóm 2: Các khung giờ khác
+      const otherSlotOptions = course.options.filter(
+        opt => !(opt.thu === currentOpt.thu && opt.time === currentOpt.time)
+      );
+
+      const renderOptionCard = (opt) => {
+        const range = parseTimeRange(opt.time);
+        const isSelected = opt.id === selectedId && !override.hidden;
+
+        // Kiểm tra trùng lịch với các môn khác đang chọn
+        let conflictWith = null;
+        for (const other of otherClasses) {
+          if (other.thu === opt.thu && other.kip === opt.kip && isTimeOverlap(other.time, opt.time) && hasWeekOverlap(other.weeks, opt.weeks)) {
+            conflictWith = other.courseCode;
+            break;
+          }
+        }
+
+        // Kiểm tra cảnh báo trùng ngày kết thúc 17:30 với môn khác
+        let sameLateDayWith = null;
+        if (opt.time.endsWith('1730')) {
+          const lateOther = otherClasses.find(other => other.thu === opt.thu && other.time.endsWith('1730'));
+          if (lateOther) sameLateDayWith = lateOther.courseCode;
+        }
+
+        return `
+          <div onclick="selectOptionFromModal('${courseCode}', '${opt.id}')"
+               class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                 isSelected
+                   ? 'bg-emerald-50 border-[#0e8a2c] ring-2 ring-[#0e8a2c]/25'
+                   : conflictWith || sameLateDayWith
+                   ? 'bg-red-50/40 border-red-200 hover:border-red-400'
+                   : 'bg-white border-gray-200 hover:border-[#2d5a36]'
+               }">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-xs text-gray-900">${opt.codeDisplay}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                  Thứ ${opt.thu} • ${range.label}
+                </span>
+                <span class="text-[11px] font-semibold text-[#0e7a2b]">${opt.room}</span>
+              </div>
+              <div class="text-[11px] text-gray-500 mt-1">
+                ${opt.type} • Tuần: ${opt.weeks} • ${opt.note}
+              </div>
+              ${conflictWith ? `<div class="text-[11px] font-semibold text-red-600 mt-1">⚠ Trùng giờ học với ${conflictWith}</div>` : ''}
+              ${!conflictWith && sameLateDayWith ? `<div class="text-[11px] font-semibold text-orange-600 mt-1">⚠ Trùng ngày có ca 17h30 với ${sameLateDayWith}</div>` : ''}
+            </div>
+            <div class="shrink-0">
+              ${
+                isSelected
+                  ? '<span class="px-2.5 py-1 rounded-lg bg-[#0e8a2c] text-white text-xs font-bold">Đang chọn</span>'
+                  : '<span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold">Chọn mã này</span>'
+              }
+            </div>
+          </div>
+        `;
+      };
+
+      const sameSlotSectionHtml = `
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-amber-900">
+              ★ Mã lớp cùng khung giờ Thứ ${currentOpt.thu} (${parseTimeRange(currentOpt.time).label}) — Dự phòng hết slot:
+            </span>
+            <span class="text-[11px] font-semibold text-amber-800">${sameSlotOptions.length} mã</span>
+          </div>
+          <div class="space-y-2">
+            ${sameSlotOptions.map(renderOptionCard).join('')}
+          </div>
+        </div>
+      `;
+
+      const otherSlotSectionHtml = otherSlotOptions.length > 0 ? `
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-2">Các khung giờ khác của ${course.code} (${otherSlotOptions.length} mã):</label>
+          <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
+            ${otherSlotOptions.map(renderOptionCard).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('modal-body').innerHTML = `
+        ${sameSlotSectionHtml}
+        ${otherSlotSectionHtml}
+
+        <div class="border-t border-gray-200 pt-3">
+          <label class="block text-xs font-bold text-gray-700 mb-2">Tùy chỉnh hiển thị trên thẻ môn học:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <span class="text-[11px] text-gray-500 block mb-1">Phòng học (nếu đổi phòng)</span>
+              <input id="override-room" type="text" value="${override.room || currentOpt.room}"
+                     class="w-full text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#2d5a36]" />
+            </div>
+            <div>
+              <span class="text-[11px] text-gray-500 block mb-1">Ghi chú thêm trên ô TKB</span>
+              <input id="override-note" type="text" placeholder="VD: Dự phòng 180768, 180769..." value="${override.customNote || ''}"
+                     class="w-full text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#2d5a36]" />
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+              <input id="override-hidden" type="checkbox" ${override.hidden ? 'checked' : ''} class="rounded text-[#2d5a36]" />
+              <span>Tạm ẩn môn này khỏi bảng TKB</span>
+            </label>
+            <button onclick="saveCourseOverride('${courseCode}', '${currentOpt.room}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold btn-hust">
+              Lưu tùy chỉnh
+            </button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectOptionFromModal(courseCode, optionId) {
+      state.selections[courseCode] = optionId;
+      if (state.customOverrides[courseCode]) {
+        state.customOverrides[courseCode].hidden = false;
+        delete state.customOverrides[courseCode].room;
+      }
+      state.activePreset = 'custom';
+      updatePresetButtons();
+      renderTimetable();
+      openCourseEditModal(courseCode);
+      showToast(`Đã đổi ${courseCode} sang lớp ${optionId}`);
+    }
+
+    function saveCourseOverride(courseCode, defaultRoom) {
+      const roomVal = document.getElementById('override-room').value.trim();
+      const noteVal = document.getElementById('override-note').value.trim();
+      const hiddenVal = document.getElementById('override-hidden').checked;
+
+      state.customOverrides[courseCode] = {
+        room: roomVal && roomVal !== defaultRoom ? roomVal : '',
+        customNote: noteVal,
+        hidden: hiddenVal
+      };
+      renderTimetable();
+      closeEditModal();
+      showToast(`Đã cập nhật hiển thị cho ${courseCode}`);
+    }
+
+    function openPersonalEventModal(thu, kip, eventId = null, presetTime = null) {
+      const existing = eventId ? state.personalEvents.find(e => e.id === eventId) : null;
+      const defaultTime = existing ? existing.time : (presetTime || (kip === 'Sáng' ? '0825-1005' : '1410-1600'));
+
+      document.getElementById('modal-title').textContent = existing ? 'Sửa ghi chú cá nhân' : `Thêm lịch cá nhân — ${kip} Thứ ${thu}`;
+      document.getElementById('modal-subtitle').textContent = 'Chọn ngày và khung giờ theo các tiết học HUST';
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Nội dung hoạt động</label>
+            <input id="ev-title" type="text" placeholder="VD: Tự học thư viện, Đi gia sư..." value="${existing ? existing.title : ''}"
+                   class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d5a36]" />
+          </div>
+          ${!existing ? `<div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Ngày học</label>
+            <select id="ev-day" class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2 bg-white">
+              ${[2,3,4,5,6,7].map(d => `<option value="${d}" ${d === thu ? 'selected' : ''}>Thứ ${d}</option>`).join('')}
+            </select>
+          </div>` : ''}
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Khung giờ (HHMM-HHMM)</label>
+              <input id="ev-time" type="text" value="${defaultTime}"
+                     class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d5a36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Ghi chú phụ</label>
+              <input id="ev-note" type="text" placeholder="VD: Tầng 4 TQB" value="${existing ? existing.note : ''}"
+                     class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d5a36]" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            ${
+              existing
+                ? `<button onclick="deletePersonalEvent('${existing.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Xóa ghi chú</button>`
+                : '<div></div>'
+            }
+            <button onclick="savePersonalEvent(${thu}, '${kip}', ${existing ? `'${existing.id}'` : 'null'})" class="px-4 py-2 rounded-lg text-xs font-semibold btn-hust">
+              Lưu lên TKB
+            </button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function savePersonalEvent(thu, kip, eventId) {
+      const title = document.getElementById('ev-title').value.trim();
+      const time = document.getElementById('ev-time').value.trim();
+      const note = document.getElementById('ev-note').value.trim();
+      const selectedDay = document.getElementById('ev-day') ? Number(document.getElementById('ev-day').value) : thu;
+
+      if (!title) {
+        showToast('Vui lòng nhập nội dung hoạt động!');
+        return;
+      }
+      if (!/^\d{4}-\d{4}$/.test(time)) {
+        showToast('Định dạng giờ cần dạng HHMM-HHMM (VD: 0825-1005)');
+        return;
+      }
+
+      if (eventId) {
+        const idx = state.personalEvents.findIndex(e => e.id === eventId);
+        if (idx !== -1) state.personalEvents[idx] = { id: eventId, thu: selectedDay, kip, time, title, note };
+      } else {
+        state.personalEvents.push({
+          id: 'ev_' + Date.now(),
+          thu,
+          kip,
+          time,
+          title,
+          note
+        });
+      }
+
+      renderTimetable();
+      closeEditModal();
+      showToast('Đã lưu ghi chú lên thời khóa biểu');
+    }
+
+    function deletePersonalEvent(eventId) {
+      state.personalEvents = state.personalEvents.filter(e => e.id !== eventId);
+      renderTimetable();
+      closeEditModal();
+      showToast('Đã xóa ghi chú');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 6. CHUYỂN PHƯƠNG ÁN & SAO CHÉP MÃ LỚP
+    // =========================================================================
+    function changeCourseOption(courseCode, optionId) {
+      state.selections[courseCode] = optionId;
+      if (state.customOverrides[courseCode]) {
+        delete state.customOverrides[courseCode].room;
+      }
+      state.activePreset = 'custom';
+      updatePresetButtons();
+      renderTimetable();
+      showToast(`Đã đổi ${courseCode} sang lớp ${optionId}`);
+    }
+
+    function applyPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      state.activePreset = key;
+      state.selections = { ...preset.selections };
+      state.customOverrides = {};
+      updatePresetButtons();
+      renderTimetable();
+      showToast(`Đã áp dụng ${preset.name}`);
+    }
+
+    function cyclePreset(delta) {
+      let idx = PRESET_KEYS.indexOf(state.activePreset);
+      if (idx === -1) idx = 0;
+      else idx = (idx + delta + PRESET_KEYS.length) % PRESET_KEYS.length;
+      applyPreset(PRESET_KEYS[idx]);
+    }
+
+    function updatePresetButtons() {
+      PRESET_KEYS.forEach((key, i) => {
+        const btn = document.getElementById(`btn-preset-${i + 1}`);
+        if (!btn) return;
+        if (state.activePreset === key) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust-active';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold btn-hust-outline';
+        }
+      });
+
+      const counter = document.getElementById('preset-counter');
+      const idx = PRESET_KEYS.indexOf(state.activePreset);
+      counter.textContent = idx !== -1 ? `Phương án ${idx + 1} / 3` : 'Phương án Tùy chỉnh';
+    }
+
+    function openCodeModal() {
+      const classes = getActiveClasses();
+      classes.sort((a, b) => a.thu - b.thu || parseTimeRange(a.time).startMin - parseTimeRange(b.time).startMin);
+
+      const rowsHtml = classes.map(c => {
+        const r = parseTimeRange(c.time);
+        const sameSlotAlts = COURSES_DATA[c.courseCode].options
+          .filter(o => o.id !== c.id && o.thu === c.thu && o.time === c.time)
+          .map(o => o.id)
+          .join(', ');
+
+        return `
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-3 py-2 font-bold text-xs text-[#2d5a36]">${c.courseCode}</td>
+            <td class="px-3 py-2 text-xs text-gray-800">${c.courseName}</td>
+            <td class="px-3 py-2 font-mono text-xs font-bold text-gray-900">
+              ${c.codeDisplay}
+              ${sameSlotAlts ? `<div class="text-[11px] font-normal text-amber-700 mt-0.5">Dự phòng cùng giờ: ${sameSlotAlts}</div>` : ''}
+            </td>
+            <td class="px-3 py-2 text-xs text-gray-700">Thứ ${c.thu} (${r.label})</td>
+            <td class="px-3 py-2 text-xs font-semibold text-gray-700">${c.room}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('code-table-container').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-100 text-gray-700 text-xs font-bold border-b border-gray-200">
+              <th class="px-3 py-2">Mã HP</th>
+              <th class="px-3 py-2">Tên học phần</th>
+              <th class="px-3 py-2">Mã lớp chính & Dự phòng cùng giờ</th>
+              <th class="px-3 py-2">Thời gian</th>
+              <th class="px-3 py-2">Phòng</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      const rawCodes = classes.map(c => c.id).join(', ');
+      document.getElementById('raw-codes-text').textContent = rawCodes;
+
+      const modal = document.getElementById('code-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCodeModal() {
+      const modal = document.getElementById('code-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyAllCodes() {
+      const text = document.getElementById('raw-codes-text').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Đã sao chép danh sách mã lớp vào bộ nhớ tạm!');
+    }
+
+    // =========================================================================
+    // 7. LƯU TRỮ LOCALSTORAGE & TOAST THÔNG BÁO
+    // =========================================================================
+    const SAVED_PLANS_KEY = 'hust_tkb_20262_saved_plans';
+    let savedPlans = [];
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem('hust_tkb_20262_state', JSON.stringify(state));
+        if (state.activeSavedPlanId) {
+          const plan = savedPlans.find(p => p.id === state.activeSavedPlanId);
+          if (plan) {
+            plan.snapshot = getStateSnapshot();
+            plan.updatedAt = new Date().toISOString();
+            localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans));
+            renderSavedPlanList();
+          }
+        }
+        const status = document.getElementById('saved-plan-status');
+        if (status) status.textContent = '✓ Đã tự động lưu trên trình duyệt';
+      } catch (e) {
+        const status = document.getElementById('saved-plan-status');
+        if (status) status.textContent = 'Không thể lưu — bộ nhớ trình duyệt có thể đã đầy';
+      }
+    }
+
+    function getStateSnapshot() {
+      return {
+        activePreset: state.activePreset,
+        selections: { ...state.selections },
+        customOverrides: JSON.parse(JSON.stringify(state.customOverrides || {})),
+        personalEvents: JSON.parse(JSON.stringify(state.personalEvents || []))
+      };
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem('hust_tkb_20262_state');
+        const plans = localStorage.getItem(SAVED_PLANS_KEY);
+        if (plans) savedPlans = JSON.parse(plans) || [];
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.selections) state = parsed;
+        }
+      } catch (e) {}
+      renderSavedPlanList();
+    }
+
+    function renderSavedPlanList() {
+      const select = document.getElementById('saved-plan-select');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Chọn phương án đã lưu...</option>' +
+        savedPlans.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      select.value = savedPlans.some(p => p.id === current) ? current :
+        (savedPlans.some(p => p.id === state.activeSavedPlanId) ? state.activeSavedPlanId : '');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function saveCurrentPlanAs() {
+      const name = prompt('Đặt tên cho phương án này:');
+      if (!name || !name.trim()) return;
+      const plan = { id: 'plan_' + Date.now(), name: name.trim(), snapshot: getStateSnapshot(), updatedAt: new Date().toISOString() };
+      savedPlans.push(plan);
+      state.activeSavedPlanId = plan.id;
+      localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans));
+      saveToLocalStorage();
+      renderSavedPlanList();
+      showToast(`Đã lưu phương án "${plan.name}"`);
+    }
+
+    function loadSelectedPlan() {
+      const id = document.getElementById('saved-plan-select').value;
+      const plan = savedPlans.find(p => p.id === id);
+      if (!plan) return showToast('Hãy chọn một phương án đã lưu');
+      state = { ...plan.snapshot, activeSavedPlanId: plan.id };
+      updatePresetButtons();
+      renderTimetable();
+      renderSavedPlanList();
+      showToast(`Đã mở "${plan.name}"`);
+    }
+
+    function updateSelectedPlan() {
+      const id = document.getElementById('saved-plan-select').value || state.activeSavedPlanId;
+      const plan = savedPlans.find(p => p.id === id);
+      if (!plan) return showToast('Hãy chọn phương án cần cập nhật');
+      plan.snapshot = getStateSnapshot();
+      plan.updatedAt = new Date().toISOString();
+      state.activeSavedPlanId = plan.id;
+      localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans));
+      saveToLocalStorage();
+      renderSavedPlanList();
+      showToast(`Đã cập nhật "${plan.name}"`);
+    }
+
+    function deleteSelectedPlan() {
+      const id = document.getElementById('saved-plan-select').value;
+      const plan = savedPlans.find(p => p.id === id);
+      if (!plan) return showToast('Hãy chọn phương án cần xóa');
+      if (!confirm(`Xóa phương án "${plan.name}"?`)) return;
+      savedPlans = savedPlans.filter(p => p.id !== id);
+      if (state.activeSavedPlanId === id) delete state.activeSavedPlanId;
+      localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans));
+      saveToLocalStorage();
+      renderSavedPlanList();
+      showToast('Đã xóa phương án đã lưu');
+    }
+
+    function exportBackup() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), state, savedPlans };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'HUST_TKB_20262_backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file sao lưu');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !data.state || !data.state.selections || !Array.isArray(data.savedPlans)) throw new Error('invalid');
+          if (!confirm('Nhập bản sao lưu sẽ thay thế trạng thái và danh sách phương án hiện tại. Tiếp tục?')) return;
+          state = data.state;
+          savedPlans = data.savedPlans;
+          localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans));
+          saveToLocalStorage();
+          updatePresetButtons();
+          renderTimetable();
+          renderSavedPlanList();
+          showToast('Đã khôi phục bản sao lưu');
+        } catch (err) { showToast('File sao lưu không hợp lệ'); }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToSavedOrDefault() {
+      localStorage.removeItem('hust_tkb_20262_state');
+      state.personalEvents = [];
+      applyPreset('pa1');
+      showToast('Đã khôi phục về Phương án 1 mặc định');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // Đóng modal khi bấm phím ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEditModal();
+        closeCodeModal();
+      }
+    });
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromLocalStorage();
+      updatePresetButtons();
+      renderTimetable();
+    });
+  </script>
+</body>
+</html>
